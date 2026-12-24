@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, Menu, X, ArrowRight, Building2 } from 'lucide-react'
+import { ChevronDown, Menu, X, ArrowRight, Building2, ShieldCheck } from 'lucide-react'
 
 const NAV_ITEMS = [
   { label: 'Home', to: '/' },
@@ -207,16 +207,24 @@ export default function Header() {
             })}
           </nav>
 
-          {/* Primary CTA + Mobile Toggle */}
-          <div className="flex items-center gap-3">
+          {/* Primary CTA + Admin Login + Mobile Toggle */}
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => handleNavClick('/careers#apply')}
-              className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#DF292E] text-white text-sm font-bold shadow-sm hover:bg-[#B91C21] hover:shadow-md transition-all duration-250 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#DF292E] text-white text-sm font-bold shadow-sm hover:bg-[#B91C21] hover:shadow-md transition-all duration-250 cursor-pointer whitespace-nowrap"
             >
               <span>Apply Now</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+
+            <Link
+              to="/admin/login"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border-2 border-[#3E4095] text-[#3E4095] text-sm font-bold hover:bg-[#3E4095] hover:text-white transition-all duration-250 whitespace-nowrap"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>Admin Login</span>
+            </Link>
 
             <button
               type="button"
@@ -267,7 +275,7 @@ export default function Header() {
                   )}
                 </div>
               ))}
-              <div className="pt-3">
+              <div className="pt-3 space-y-2">
                 <button
                   type="button"
                   onClick={() => handleNavClick('/careers#apply')}
@@ -276,6 +284,13 @@ export default function Header() {
                   <span>Apply Now</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
+                <Link
+                  to="/admin/login"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg border-2 border-[#3E4095] text-[#3E4095] text-sm font-bold hover:bg-[#3E4095] hover:text-white transition-colors duration-250"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Admin Login</span>
+                </Link>
               </div>
             </div>
           </motion.div>

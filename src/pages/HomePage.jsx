@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { FadeInUp, SectionHeader } from '../components/MotionPrimitives'
 import { INSTITUTIONS, SAMPLE_EVENTS } from '../data/siteData'
+import { usePublicResource } from '../utils/usePublicData'
 
 const HERO_SLIDES = [
   {
@@ -105,7 +106,9 @@ export default function HomePage() {
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [activeSlide, setActiveSlide] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
-  const featuredEvents = SAMPLE_EVENTS.slice(0, 8)
+  const [liveEvents] = usePublicResource('/api/public/events', 'events', SAMPLE_EVENTS)
+  const [cms] = usePublicResource('/api/public/content', 'content', {})
+  const featuredEvents = liveEvents.slice(0, 8)
 
   useEffect(() => {
     if (isPaused) return
@@ -187,7 +190,7 @@ export default function HomePage() {
               transition={{ duration: 0.5, delay: 0.08 }}
               className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.12]"
             >
-              Connecting Talent, Academia &amp; Industry
+              {cms.hero_headline || 'Connecting Talent, Academia & Industry'}
             </motion.h1>
 
             <motion.p
@@ -196,8 +199,8 @@ export default function HomePage() {
               transition={{ duration: 0.5, delay: 0.16 }}
               className="mt-6 text-lg sm:text-xl text-slate-200 leading-relaxed max-w-2xl"
             >
-              Building meaningful opportunities through people, partnerships and professional
-              excellence at Dr. D. Y. Patil Educational Federation.
+              {cms.hero_subtitle ||
+                'Building meaningful opportunities through people, partnerships and professional excellence at Dr. D. Y. Patil Educational Federation.'}
             </motion.p>
 
             <motion.div
@@ -360,8 +363,8 @@ export default function HomePage() {
                 Latest Events &amp; Activities
               </h2>
               <p className="mt-2 text-slate-600 max-w-2xl">
-                Academic workshops, faculty development programmes, and industry interactions
-                across our campuses.
+                {cms.events_section_subtitle ||
+                  'Academic workshops, faculty development programmes, and industry interactions across our campuses.'}
               </p>
             </div>
             <Link
@@ -556,12 +559,11 @@ export default function HomePage() {
                 About Our HR Department
               </span>
               <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
-                People Are at the Heart of Our Institution
+                {cms.about_hr_heading || 'People Are at the Heart of Our Institution'}
               </h2>
               <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed">
-                Our HR department supports institutional growth by attracting talented
-                professionals, encouraging employee development, strengthening workplace culture and
-                building meaningful relationships with industry partners.
+                {cms.about_hr_description ||
+                  'Our HR department supports institutional growth by attracting talented professionals, encouraging employee development, strengthening workplace culture and building meaningful relationships with industry partners.'}
               </p>
 
               <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">

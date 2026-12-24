@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowRight, Calendar, CheckCircle2, Search, X } from 'lucide-react'
 import { FadeInUp } from '../components/MotionPrimitives'
 import { SAMPLE_EVENTS } from '../data/siteData'
+import { usePublicResource } from '../utils/usePublicData'
 
 const STATUS_TABS = ['All Events', 'Upcoming Events', 'Past Events']
 
@@ -22,6 +23,7 @@ export default function EventsPage() {
   const [categoryFilter, setCategoryFilter] = useState('All Categories')
   const [query, setQuery] = useState('')
   const [selectedEvent, setSelectedEvent] = useState(null)
+  const [liveEvents] = usePublicResource('/api/public/events', 'events', SAMPLE_EVENTS)
 
   useEffect(() => {
     const st = searchParams.get('status')
@@ -30,7 +32,7 @@ export default function EventsPage() {
     if (cat && EVENT_CATEGORIES.includes(cat)) setCategoryFilter(cat)
   }, [searchParams])
 
-  const filteredEvents = SAMPLE_EVENTS.filter((evt) => {
+  const filteredEvents = liveEvents.filter((evt) => {
     const matchStatus = statusFilter === 'All Events' || evt.status === statusFilter
     const matchCategory =
       categoryFilter === 'All Categories' || evt.category === categoryFilter

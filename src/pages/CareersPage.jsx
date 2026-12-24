@@ -14,6 +14,7 @@ import {
 import { FadeInUp, SectionHeader } from '../components/MotionPrimitives'
 import { JOB_VACANCIES } from '../data/siteData'
 import { buildMailtoFallback, HR_EMAIL, submitToHR } from '../utils/formSubmission'
+import { usePublicResource } from '../utils/usePublicData'
 
 const CATEGORIES = [
   'All Categories',
@@ -51,6 +52,7 @@ export default function CareersPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [liveVacancies] = usePublicResource('/api/public/vacancies', 'vacancies', JOB_VACANCIES)
 
   useEffect(() => {
     const cat = searchParams.get('category')
@@ -59,7 +61,7 @@ export default function CareersPage() {
     }
   }, [searchParams])
 
-  const filteredJobs = JOB_VACANCIES.filter((job) => {
+  const filteredJobs = liveVacancies.filter((job) => {
     const matchInst =
       institutionFilter === 'All Institutions' || job.institutionKey === institutionFilter
     const matchCat = categoryFilter === 'All Categories' || job.category === categoryFilter
@@ -129,7 +131,28 @@ export default function CareersPage() {
     setSubmitError('')
 
     try {
-      await submitToHR({
+      const fd = new FormData()
+      fd.append('fullName', form.fullName)
+      fd.append('email', form.email)
+      fd.append('phone', form.phone)
+      fd.append('position', form.position)
+      fd.append('institution', form.institution)
+      fd.append('qualification', form.qualification)
+      fd.append('experience', form.experience)
+      fd.append('coverLetter', form.coverLetter)
+      if (resumeFile) fd.append('resume', resumeFile)
+
+      const dbRes = await fetch('/api/public/career-application', {
+        method: 'POST',
+        body: fd,
+      })
+      if (!dbRes.ok) {
+        const errData = await dbRes.json().catch(() => ({}))
+        throw new Error(errData.error || 'Failed to save application.')
+      }
+
+      // Also notify hr@dypatilef.com (best-effort alongside database persistence)
+      submitToHR({
         subject: `Career Application: ${form.position} — ${form.fullName}`,
         fields: {
           'Full Name': form.fullName,
@@ -143,11 +166,13 @@ export default function CareersPage() {
           'Cover Letter / Additional Information': form.coverLetter,
         },
         file: resumeFile,
-      })
+      }).catch(() => {})
+
       setSubmitted(true)
-    } catch {
+    } catch (err) {
       setSubmitError(
-        `We could not automatically deliver your application right now. Please email your resume directly to ${HR_EMAIL}.`
+        err.message ||
+          `We could not automatically deliver your application right now. Please email your resume directly to ${HR_EMAIL}.`
       )
     } finally {
       setSubmitting(false)
@@ -206,7 +231,7 @@ export default function CareersPage() {
             </div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 bg-white px-3.5 py-2 rounded-lg border border-slate-200">
               <Filter className="w-4 h-4 text-[#3E4095]" />
-              <span>Showing {filteredJobs.length} of {JOB_VACANCIES.length} open positions</span>
+              <span>Showing {filteredJobs.length} of {liveVacancies.length} open positions</span>
             </div>
           </div>
 

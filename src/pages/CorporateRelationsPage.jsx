@@ -10,6 +10,7 @@ import {
 import { FadeInUp, SectionHeader } from '../components/MotionPrimitives'
 import { COLLABORATION_OPPORTUNITIES } from '../data/siteData'
 import { buildMailtoFallback, HR_EMAIL, submitToHR } from '../utils/formSubmission'
+import { usePublicResource } from '../utils/usePublicData'
 
 const INITIAL_FORM = {
   companyName: '',
@@ -28,6 +29,11 @@ export default function CorporateRelationsPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [livePartnerships] = usePublicResource(
+    '/api/public/partnerships',
+    'partnerships',
+    COLLABORATION_OPPORTUNITIES
+  )
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -71,7 +77,17 @@ export default function CorporateRelationsPage() {
     setSubmitError('')
 
     try {
-      await submitToHR({
+      const dbRes = await fetch('/api/public/corporate-enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!dbRes.ok) {
+        const errData = await dbRes.json().catch(() => ({}))
+        throw new Error(errData.error || 'Failed to submit enquiry.')
+      }
+
+      submitToHR({
         subject: `Corporate Enquiry: ${form.areaOfInterest} — ${form.companyName}`,
         fields: {
           'Company / Organisation': form.companyName,
@@ -83,11 +99,13 @@ export default function CorporateRelationsPage() {
           'Institution of Interest': form.institutionOfInterest,
           Message: form.message,
         },
-      })
+      }).catch(() => {})
+
       setSubmitted(true)
-    } catch {
+    } catch (err) {
       setSubmitError(
-        `We could not automatically deliver your enquiry right now. Please send it directly to ${HR_EMAIL}.`
+        err.message ||
+          `We could not automatically deliver your enquiry right now. Please send it directly to ${HR_EMAIL}.`
       )
     } finally {
       setSubmitting(false)
@@ -162,7 +180,7 @@ export default function CorporateRelationsPage() {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {COLLABORATION_OPPORTUNITIES.map((item, idx) => (
+            {livePartnerships.map((item, idx) => (
               <FadeInUp key={item.title} delay={idx * 0.05}>
                 <div className="h-full bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-lg hover:border-[#3E4095]/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                   <div>
@@ -351,7 +369,7 @@ export default function CorporateRelationsPage() {
                         className="w-full px-4 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#3E4095] focus:border-[#3E4095]"
                       >
                         <option value="">Select Area of Interest</option>
-                        {COLLABORATION_OPPORTUNITIES.map((op) => (
+                        {livePartnerships.map((op) => (
                           <option key={op.title} value={op.title}>
                             {op.title}
                           </option>
