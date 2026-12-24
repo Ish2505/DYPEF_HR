@@ -4,7 +4,9 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import bcrypt from 'bcryptjs'
 
-const DATA_DIR = path.resolve(process.cwd(), 'server', 'data')
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.resolve(process.cwd(), 'server', 'data')
 fs.mkdirSync(DATA_DIR, { recursive: true })
 
 const DB_PATH = path.join(DATA_DIR, 'dypef_hr.db')

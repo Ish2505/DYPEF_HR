@@ -12,11 +12,14 @@ import { db, initDatabase, getTodayKolkata, classifyEventTimeStatus } from './db
 initDatabase()
 
 const app = express()
+app.set('trust proxy', 1)
 const PORT = Number(process.env.PORT) || 5000
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex')
 const COOKIE_NAME = 'dypef_admin_token'
 
-const UPLOADS_ROOT = path.resolve(process.cwd(), 'server', 'uploads')
+const UPLOADS_ROOT = process.env.UPLOADS_DIR
+  ? path.resolve(process.env.UPLOADS_DIR)
+  : path.resolve(process.cwd(), 'server', 'uploads')
 const MEDIA_DIR = path.join(UPLOADS_ROOT, 'media')
 const RESUMES_DIR = path.join(UPLOADS_ROOT, 'resumes')
 fs.mkdirSync(MEDIA_DIR, { recursive: true })
